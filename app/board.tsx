@@ -6,7 +6,7 @@ import {useEffect,useRef,useState} from 'react';
 type Call={bus:number|string,at:number,id:string};
 type State={day:string,revision:number,calls:Call[],screens?:{revision:number,seen:number}[]};
 
-const buses:(number|string)[]=[51,52,53,54,55,56,57,58,59,60,'Walkers and Riders','Cross Country'];
+const buses:(number|string)[]=[51,52,53,54,55,56,57,58,59,60,'Walkers and Riders','Cross Country','Boys Basketball','Girls Basketball'];
 const label=(bus:number|string)=>typeof bus==='number'?'Bus '+bus:bus;
 const time=(n:number)=>new Date(n).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
 // Classroom devices may stay open all day. Use Derby's local time, including DST.
