@@ -139,7 +139,7 @@ export default function Board({controller}:{controller:boolean}){
        {latest?<>{typeof latest.bus==='number'&&<span className="live-bus-label">BUS</span>}<strong className={typeof latest.bus==='number'?'live-number':'live-group-name'}>{latest.bus}</strong><p className="live-instruction">{connected?'Please proceed to your dismissal location.':'Check with school staff.'}</p></>:<div className="live-empty"><strong>{dismissalActive?<>Waiting for<br/>the first bus.</>:<>{demo?'Demo':'Dismissal'}<br/>{demo?'ended.':'is closed.'}</>}</strong><p>{dismissalActive?'Your bus will appear here.':demo?'Reload to start another demo.':halfDayToday()?'Today, 12:20–12:50 p.m.':'Weekdays, 2:45–3:30 p.m.'}</p></div>}
       </div>
       <div className="live-history" aria-label="Already called">{Array.from({length:8},(_,i)=>{const entries=previous.slice(i*2,i*2+2);return <div className={'history-slot '+(entries.length>1?'history-pair':'')} key={i}>{entries.map(call=><strong className={typeof call.bus==='string'?'history-group':undefined} key={call.bus}>{call.bus}</strong>)}</div>})}</div>
-      <div className="live-waiting" aria-label="Still waiting">{buses.filter(bus=>!called.has(bus)).map(bus=><span className={typeof bus==='string'?'waiting-group':undefined} key={bus}>{bus}</span>)}{called.size===buses.length&&<span className="all-called">All groups called</span>}</div>
+      <WaitingGroups called={called}/>
      </section>
     </div>
     <nav className="display-tools"><span className={'connection '+(connected?'online':'offline')}><i/>{connected?'Connected':state?'Connection lost':'Connecting…'}</span><span className="tool-spacer"/><button onClick={()=>{if(!sound){audio.current??=new AudioContext();void audio.current.resume()}soundRef.current=!sound;setSound(!sound)}}>{sound?'Chime on':'Chime off'}</button><button onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>setNotice('Fullscreen is unavailable on this device.'));else setNotice('Use your browser’s full-screen mode.')}}>Full screen</button><a href={demo?'/controller?demo=1':'/controller'}>Controller ↗</a></nav>
@@ -147,4 +147,19 @@ export default function Board({controller}:{controller:boolean}){
    </>}
   </div>
  </main>
+}
+
+function WaitingGroups({called}:{called:ReadonlySet<Call['bus']>}){
+ const waiting=buses.filter(bus=>!called.has(bus));
+ const waitingBuses=waiting.filter(bus=>typeof bus==='number');
+ const waitingActivities=waiting.filter(bus=>typeof bus==='string');
+ return <div className="live-waiting" role="group" aria-label="Still waiting">
+  {waitingBuses.length>0&&<div className="waiting-buses" role="group" aria-label="Buses">
+   {waitingBuses.map(bus=><span key={bus}>{bus}</span>)}
+  </div>}
+  {waitingActivities.length>0&&<div className="waiting-activities" role="group" aria-label="Activities and other groups">
+   {waitingActivities.map(group=><span key={group}>{group}</span>)}
+  </div>}
+  {waiting.length===0&&<span className="all-called">All groups called</span>}
+ </div>
 }
